@@ -101,6 +101,10 @@ def preparer():
             need.setdefault(s['zh'], {'contexte': ', '.join(f.rsplit('/', 1)[-1].replace('.uexp', '') for f in s['files'][:2])})
     for z in json.load(open(os.path.join(root, 'data', 'scan', 'dialogue_cles.json'), encoding='utf-8')).values():
         if sid(z) not in done: need.setdefault(z, {'contexte': 'dialogue'})
+    p_ui = os.path.join(root, 'data', 'scan', 'cles_ui.json')
+    if os.path.exists(p_ui):
+        for z in json.load(open(p_ui, encoding='utf-8')).values():
+            if sid(z) not in done: need.setdefault(z, {'contexte': 'interface'})
     # lexique à jour pour les traducteurs
     from index_zh import zh_par_id
     zh_by_id = zh_par_id()

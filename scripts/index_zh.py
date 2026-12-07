@@ -23,9 +23,10 @@ def zh_par_id():
     p = os.path.join(root, 'data', 'scan', 'plausibles.json')
     if os.path.exists(p):
         for x in json.load(open(p, encoding='utf-8')): add(x['text'])
-    p = os.path.join(root, 'data', 'scan', 'dialogue_cles.json')
-    if os.path.exists(p):
-        for z in json.load(open(p, encoding='utf-8')).values(): add(z)
+    for n in ('dialogue_cles.json', 'cles_ui.json'):
+        p = os.path.join(root, 'data', 'scan', n)
+        if os.path.exists(p):
+            for z in json.load(open(p, encoding='utf-8')).values(): add(z)
     for f in glob.glob(os.path.join(root, 'lots', '*.json')):          # lots locaux (non versionnés), s'ils existent
         for x in json.load(open(f, encoding='utf-8')): add(x['zh'])
     return out

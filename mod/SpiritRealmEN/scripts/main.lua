@@ -75,7 +75,10 @@ local function translate(s)
                 local b = c:byte(1)
                 if #c == 3 and b >= 228 and b <= 233 then run[#run + 1] = c
                 else
+                    local had_run = #run > 0
                     flush()
+                    -- compteur collé à un texte traduit (« 陆离0/1 » -> « Lu Li 0/1 »)
+                    if had_run and c:match("^%d$") then out[#out + 1] = " " end
                     if c == "·" then out[#out + 1] = " · " elseif c == "：" then out[#out + 1] = ": " else out[#out + 1] = c end
                 end
             end

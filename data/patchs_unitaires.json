@@ -1,0 +1,6 @@
+{
+ "_doc": "Exceptions vérifiées à la main à la règle « jamais une chaîne d'un seul caractère » (08/12) : FString réelles (longueur -2, caractère, nul) relues octet par octet. Clé : fichier relatif à extract/legacy ; valeur : liste [offset, chinois, anglais]. Après une mise à jour du jeu, build_assets.py vérifie le texte attendu à chaque offset et refuse sinon.",
+ "X_Game/Plugins/UniversalMPIndicator/Content/UniversalMPIndicator/Blueprint/DataTable/UMPI_IndicatorSettings_DataTable.uexp": [[367, "丈", " zhang"], [2049, "丈", " zhang"]],
+ "X_Game/Content/Blueprints/UI/HUD/WBP_X_GameHUD.uexp": [[25840, "丈", " zhang"]],
+ "X_Game/Content/Blueprints/Pet/Widgets/Child/Info/WBP_PetMessage.uexp": [[95067, "丈", " zhang"]]
+}

@@ -76,7 +76,9 @@ def scan_bytes(b):
                 rec.update(form='ftext', ns=ns[1], key=k[1], flags=int.from_bytes(b[ns[0] - 5:ns[0] - 1], 'little'))
         out.append(rec); seen.add(i + 4)
     # bytecode : 0x34 + UTF-16 terminé par 0
-    for m in re.finditer(rb'\x34((?:[\x00-\xff][\x4e-\x9f]|[\x20-\x7e]\x00|[\x00-\xff][\x30\xff]){1,}?)\x00\x00', b):
+    # \r et \n (0x0D / 0x0A) font partie des caractères admis : des répliques de dialogue finissent par « \r\n » (08/12)
+    # ponctuation générale U+20xx (“ ” … —) et Latin-1 (·) admises aussi : une réplique avec « “ ” » passait à travers (08/12)
+    for m in re.finditer(rb'\x34((?:[\x00-\xff][\x4e-\x9f]|[\x20-\x7e]\x00|[\xa0-\xff]\x00|[\x0a\x0d]\x00|[\x00-\xff][\x20\x30\xff]){1,}?)\x00\x00', b):
         st = m.start()
         if st + 1 in seen or (m.end(1) - m.start(1)) % 2: continue
         try: s = m.group(1).decode('utf-16-le')

@@ -40,7 +40,7 @@ def plausible(t):
 def data_ctx(x):
     n = x['file'].rsplit('/', 1)[-1]
     table = n.startswith('DT_') or 'QuestInfo' in n or '/Tables/' in x['file']
-    return x['file'].endswith('.uexp') and x['form'] in ('fstring', 'ftext') and (table or n.startswith(('WBP_', 'SM_Dialog')))
+    return x['file'].endswith('.uexp') and x['form'] in ('fstring', 'ftext') and (table or n.startswith(('WBP_', 'SM_Dialog', 'QuestItem_', 'GFGAS_Item_', 'GF_CuiLianFa_', 'ZFDA_', 'ZF_item_')))
 
 
 allr = json.load(open(os.path.join(root, 'data', 'scan', 'all.json'), encoding='utf-8'))
@@ -74,3 +74,21 @@ for x in allr:
         if k not in loc: cles[k[0] + '|' + k[1]] = x['text']
 json.dump(cles, open(os.path.join(root, 'data', 'scan', 'dialogue_cles.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print(f'dialogues à clé absentes du locres : {len(cles)} ({len(set(cles.values()))} textes distincts)')
+
+# Autres FText à clé jamais exportées (écrans, objets, compétences : ex. la lance de départ, « {Distance} 丈 »)
+# -> ajoutées au locres comme les dialogues. Écartées si le même texte existe ailleurs sous une forme qui
+# peut servir d'identifiant (chaîne de bytecode, table de noms .uasset).
+HEX = re.compile(r'^[0-9A-F]{32}$')
+loc_obj = read_locres(os.path.join(root, 'extract', 'pak0', 'X_Game', 'Content', 'Localization', 'Game', 'en', 'Game.locres'))
+nss = {ns for _, ns, _ in loc_obj.namespaces}
+occ_all = collections.defaultdict(list)
+for x in allr: occ_all[x['text']].append(x)
+ui, prudence = {}, 0
+for x in allr:
+    if not (x['form'] in ('ftext', 'bytecode') and x.get('ns') in nss and HEX.match(x.get('key') or '') and plausible(x['text'])): continue
+    k = x['ns'] + '|' + x['key']
+    if (x['ns'], x['key']) in loc or k in cles: continue
+    if any(y['form'] == 'bytecode_str' or y['file'].endswith('.uasset') for y in occ_all[x['text']]): prudence += 1; continue
+    ui[k] = x['text']
+json.dump(ui, open(os.path.join(root, 'data', 'scan', 'cles_ui.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
+print(f'autres textes à clé absents du locres : {len(ui)} (écartés par prudence : {prudence})')

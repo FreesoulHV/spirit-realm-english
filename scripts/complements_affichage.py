@@ -33,7 +33,7 @@ out.update({
     '旋转放置物体': 'Rotate Object', '在指定位置种植': 'Plant Here', '种植菜单': 'Planting', '收获': 'Harvest',
     '浇水': 'Water', '销毁': 'Destroy', '放置培育栏': 'Place Pen', '退出种植模式': 'Exit Planting',
     '进行一次五维加点': 'Allocate Stats', '最大灵气储存量': 'Max Qi Capacity', '先天': 'Innate', '后天': 'Acquired',
-    '传送点': 'Teleport Point', '陌生人': 'Stranger', '丹田': 'Dantian', '版本号': 'Version',
+    '传送点': 'Teleport Point', '陌生人': 'Stranger', '丹田': 'Dantian', '版本号': 'Version', '彧中': 'Yuzhong',
 })
 json.dump(out, open(os.path.join(root, 'data', 'affichage_complements.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print(len(points), 'points/méridiens,', len(out), 'compléments ; ex.', {k: out[k] for k in list(points)[:6]})

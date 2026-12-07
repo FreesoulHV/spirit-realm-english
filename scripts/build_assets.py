@@ -22,7 +22,7 @@ occ = json.load(open(os.path.join(root, 'data', 'scan', 'plausibles.json'), enco
 def data_occ(x):
     n = x['file'].rsplit('/', 1)[-1]
     table = n.startswith('DT_') or 'QuestInfo' in n or '/Tables/' in x['file']
-    return x['file'].endswith('.uexp') and x['form'] in ('fstring', 'ftext') and (table or n.startswith(('WBP_', 'SM_Dialog')))
+    return x['file'].endswith('.uexp') and x['form'] in ('fstring', 'ftext') and (table or n.startswith(('WBP_', 'SM_Dialog', 'QuestItem_', 'GFGAS_Item_', 'GF_CuiLianFa_', 'ZFDA_', 'ZF_item_')))
 
 edits = collections.defaultdict(dict); missing = set()
 for x in occ:
@@ -32,6 +32,13 @@ for x in occ:
     en = by_id.get(sid(x['text']))
     if en is None: missing.add(x['text']); continue
     edits[x['file']][x['off']] = (x['text'], en)
+
+# exceptions d'un seul caractère, vérifiées à la main (patch_package refuse si le texte attendu n'est plus là)
+unit = json.load(open(os.path.join(root, 'data', 'patchs_unitaires.json'), encoding='utf-8'))
+for rel, lst in unit.items():
+    if rel.startswith('_'): continue
+    for off, zh, en in lst: edits[rel][off] = (zh, en)
+print(f'exceptions unitaires : {sum(len(v) for k, v in unit.items() if not k.startswith("_"))}')
 
 # messages du bytecode (phrases ponctuées, seulement dans le bytecode) : remplacement à taille égale
 bc = json.load(open(os.path.join(root, 'data', 'traductions_bytecode.json'), encoding='utf-8'))

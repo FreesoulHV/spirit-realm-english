@@ -46,7 +46,10 @@ if args.traduction and os.path.exists(extra_path):
     present = loc.as_dict()
     nsmap = {ns: i for i, (_, ns, _) in enumerate(loc.namespaces)}
     added = 0
-    for k, zh in json.load(open(extra_path, encoding='utf-8')).items():
+    extra = json.load(open(extra_path, encoding='utf-8'))
+    ui_path = os.path.join(root, 'data', 'scan', 'cles_ui.json')
+    if os.path.exists(ui_path): extra.update(json.load(open(ui_path, encoding='utf-8')))
+    for k, zh in extra.items():
         ns, key = k.split('|', 1)
         en = by_id.get(hashlib.sha1(zh.encode('utf-8')).hexdigest()[:10])
         if en is None or (ns, key) in present: continue
