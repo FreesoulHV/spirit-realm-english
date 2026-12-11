@@ -6,7 +6,7 @@ python -I -X utf8 scripts/build_assets.py
   3. patche chaque package legacy dans build/zen_stage, puis retoc to-zen -> build/zen_assets
 Ensuite : build_pak.py --zen build/zen_assets
 """
-import os, sys, json, glob, hashlib, shutil, subprocess, collections
+import os, sys, json, glob, hashlib, shutil, struct, subprocess, collections
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(root, 'scripts'))
 from patch_asset import patch_package
@@ -22,11 +22,22 @@ occ = json.load(open(os.path.join(root, 'data', 'scan', 'plausibles.json'), enco
 def data_occ(x):
     n = x['file'].rsplit('/', 1)[-1]
     table = n.startswith('DT_') or 'QuestInfo' in n or '/Tables/' in x['file']
-    return x['file'].endswith('.uexp') and x['form'] in ('fstring', 'ftext') and (table or n.startswith(('WBP_', 'SM_Dialog', 'QuestItem_', 'GFGAS_Item_', 'GF_CuiLianFa_', 'ZFDA_', 'ZF_item_')))
+    # blueprints d'objets : descriptions seulement (ponctuation de phrase). Un nom d'objet court peut servir
+    # d'identifiant (inventaire sauvegardé) : il reste chinois dans les données et se traduit à l'affichage (08/12)
+    item_desc = '/Blueprints/Items/' in x['file'] and any(c in x['text'] for c in '，。！？；：')
+    # plans d'arrangement et de talisman (boutique, infobulle) : la sauvegarde stocke l'objet par chemin
+    # (ZFBP_Item…, Runes_Blueprint…), jamais par ce nom affiché, relu dans Freesoul.sav (08/12)
+    # forge plans and pill recipes: nom et description, jamais stockés dans la sauvegarde. Les noms de
+    # matériaux et d'équipement, eux, y sont écrits en clair : ils restent chinois dans les données (08/12)
+    plan = (n.startswith(('ZFBP_Item', 'Runes_Blueprint', 'Runes_BP_')) and '设计图' in x['text']) or n.startswith(('CraftBlueprint_', 'ElixirBlueprint_'))
+    return x['file'].endswith('.uexp') and x['form'] in ('fstring', 'ftext') and (table or item_desc or plan or n.startswith(('WBP_', 'SM_Dialog', 'QuestItem_', 'GFGAS_Item_', 'GF_CuiLianFa_', 'ZFDA_', 'ZF_item_')))
 
 edits = collections.defaultdict(dict); missing = set()
+_ex = os.path.join(root, 'data', 'paquets_exclus.json')
+exclus = set(json.load(open(_ex, encoding='utf-8'))['paquets']) if os.path.exists(_ex) else set()
 for x in occ:
     if x['text'] not in safe or not data_occ(x): continue
+    if x['file'].rsplit('/', 1)[-1][:-5] in exclus: continue
     # un seul caractère = presque toujours des octets quelconques pris pour une chaîne (crash WBP_PlayerAttributes, 07/12)
     if len(x['text']) < 2: continue
     en = by_id.get(sid(x['text']))
@@ -62,6 +73,17 @@ for rel in sorted(set(edits) | set(inplace)):
         fail.append((rel, str(e)))
         for ext in ('.uasset', '.uexp'):
             if os.path.exists(dst + ext): os.remove(dst + ext)
+# tailles de police : un flottant remplacé sur place, dans des écrans qu'aucune traduction ne modifie
+pol = json.load(open(os.path.join(root, 'data', 'polices.json'), encoding='utf-8'))
+for rel, lst in pol.items():
+    if rel.startswith('_'): continue
+    base = os.path.join(legacy, rel[:-5]); dst = os.path.join(stage, rel[:-5])
+    ue = bytearray(open(base + '.uexp', 'rb').read())
+    if rel in edits or rel in inplace or any(struct.unpack_from('<f', ue, o)[0] != vieux for o, vieux, _ in lst):
+        fail.append((rel, 'taille de police inattendue, ou fichier déjà modifié')); continue
+    for o, _, neuf in lst: struct.pack_into('<f', ue, o, neuf)
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    shutil.copy(base + '.uasset', dst + '.uasset'); open(dst + '.uexp', 'wb').write(ue); ok += 1
 print(f'packages patchés : {ok}, échecs : {len(fail)}, chaînes : {sum(len(e) for r, e in edits.items() if r not in dict(fail))}, sans traduction : {len(missing)}')
 for r, e in fail: print('  ÉCHEC', r, e)
 

@@ -1,0 +1,4 @@
+{
+ "_doc": "Paquets à ne pas patcher. Le 08/12 (0.7.6) 20 paquets y ont été mis par erreur : les plantages venaient de la génération d'images DLSS activée dans Engine.ini, pas du mod (plantage aussi en jeu nu). Liste vidée.",
+ "paquets": []
+}

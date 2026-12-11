@@ -23,6 +23,15 @@ for f in sorted(glob.glob(os.path.join(root, 'traductions', '*.json'))):
     for i, en in json.load(open(f, encoding='utf-8')).items():
         if i in zh_by_id: d[zh_by_id[i]] = en
 d.update(json.load(open(os.path.join(root, 'data', 'traductions_bytecode.json'), encoding='utf-8')))
+# anglais officiel pour ce que nous n'avons pas traduit (le pak l'affiche déjà) : sans lui, un texte composé
+# à l'exécution retombe en pinyin. Les entrées officielles cassées (variables perdues) sont écartées.
+from locres import read_locres
+_loc = os.path.join(root, 'extract', 'pak0', 'X_Game', 'Content', 'Localization', 'Game')
+_us = read_locres(os.path.join(_loc, 'en-US', 'Game.locres')).as_dict()
+_args = lambda s: sorted(re.findall(r'\{[^{}]*\}', s))
+for k, z in read_locres(os.path.join(_loc, 'en', 'Game.locres')).as_dict().items():
+    e = _us.get(k)
+    if e and z not in d and 'NO NAME SPACE' not in e and _args(e) == _args(z): d[z] = e
 extra = os.path.join(root, 'data', 'affichage_complements.json')   # textes vus en jeu, hors de nos lots
 if os.path.exists(extra):                                           # complète, ne remplace jamais une traduction
     for k, v in json.load(open(extra, encoding='utf-8')).items(): d.setdefault(k, v)

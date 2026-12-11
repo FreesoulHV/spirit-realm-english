@@ -40,7 +40,15 @@ def plausible(t):
 def data_ctx(x):
     n = x['file'].rsplit('/', 1)[-1]
     table = n.startswith('DT_') or 'QuestInfo' in n or '/Tables/' in x['file']
-    return x['file'].endswith('.uexp') and x['form'] in ('fstring', 'ftext') and (table or n.startswith(('WBP_', 'SM_Dialog', 'QuestItem_', 'GFGAS_Item_', 'GF_CuiLianFa_', 'ZFDA_', 'ZF_item_')))
+    # blueprints d'objets : descriptions seulement (ponctuation de phrase). Un nom d'objet court peut servir
+    # d'identifiant (inventaire sauvegardé) : il reste chinois dans les données et se traduit à l'affichage (08/12)
+    item_desc = '/Blueprints/Items/' in x['file'] and any(c in x['text'] for c in '，。！？；：')
+    # plans d'arrangement et de talisman (boutique, infobulle) : la sauvegarde stocke l'objet par chemin
+    # (ZFBP_Item…, Runes_Blueprint…), jamais par ce nom affiché, relu dans Freesoul.sav (08/12)
+    # forge plans and pill recipes: nom et description, jamais stockés dans la sauvegarde. Les noms de
+    # matériaux et d'équipement, eux, y sont écrits en clair : ils restent chinois dans les données (08/12)
+    plan = (n.startswith(('ZFBP_Item', 'Runes_Blueprint', 'Runes_BP_')) and '设计图' in x['text']) or n.startswith(('CraftBlueprint_', 'ElixirBlueprint_'))
+    return x['file'].endswith('.uexp') and x['form'] in ('fstring', 'ftext') and (table or item_desc or plan or n.startswith(('WBP_', 'SM_Dialog', 'QuestItem_', 'GFGAS_Item_', 'GF_CuiLianFa_', 'ZFDA_', 'ZF_item_')))
 
 
 allr = json.load(open(os.path.join(root, 'data', 'scan', 'all.json'), encoding='utf-8'))

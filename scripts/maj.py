@@ -12,7 +12,7 @@ Pourquoi c'est obligatoire : le mod remplace ~400 fichiers du jeu par une copie 
 à jour, ces copies sont périmées et passent par-dessus les nouvelles : texte faux, voire crash.
 Règle : après une mise à jour, retirer SpiritRealmEN_P.* de Paks AVANT de jouer (preparer le fait).
 """
-import os, sys, json, glob, re, shutil, hashlib, subprocess, collections, datetime
+import os, sys, json, glob, re, shutil, stat, hashlib, subprocess, collections, datetime
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -22,6 +22,7 @@ WORKSHOP_ID = '3852359049'                     # objet Workshop « English Trans
 V3_PROXY_SHA1 = '2f0795ed96e822242d056cdbca37a3a7a814527e'   # aaa.dll des développeurs, remis en dwmapi.dll par l'outil Workshop
 EXE = os.path.join(WIN64, 'X_Game-Win64-Shipping.exe')
 MOD = 'SpiritRealmEN_P'
+LUA_DIR = 'SpiritRealmEN_ue4ss'               # dossier de notre mod Lua, à côté de ue4ss (déclaré dans UE4SS-settings.ini)
 FP = os.path.join(root, 'data', 'empreinte_jeu.json')
 PY = [sys.executable, '-X', 'utf8']
 sid = lambda z: hashlib.sha1(z.encode('utf-8')).hexdigest()[:10]
@@ -49,6 +50,10 @@ def verifier():
         print('aucune empreinte enregistrée : lancer « construire » une fois pour la créer'); return True
     old, new = json.load(open(FP, encoding='utf-8')), empreinte()
     diff = sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))
+    if not os.path.exists(os.path.join(WIN64, 'dwmapi.dll')):
+        print('dwmapi.dll absent (supprimé par le lanceur) : UE4SS ne se charge pas -> maj.py construire'); return True
+    if not os.path.exists(os.path.join(WIN64, LUA_DIR, 'SpiritRealmEN', 'scripts', 'main.lua')):
+        print('mod Lua absent (tooltips, affixes, méridiens non traduits) -> maj.py construire'); return True
     if diff:
         print('LE JEU A CHANGÉ :', ', '.join(diff))
         print('-> retirer le mod avant de jouer, puis : maj.py preparer'); return True
@@ -62,6 +67,7 @@ def preparer():
         for ext in ('.pak', '.utoc', '.ucas'):
             p = os.path.join(d, MOD + ext)
             if os.path.exists(p): os.remove(p); print('retiré', os.path.relpath(p, PAKS))
+    for p in glob.glob(os.path.join(ASSETMODS, 'Perso_*')): os.remove(p); print('retiré', os.path.basename(p))   # sinon extrait comme un fichier du jeu
     # 2. ré-extraire : textes du pak legacy (locres, ini) puis assets IoStore au format legacy
     shutil.rmtree(os.path.join(root, 'extract', 'pak0'), ignore_errors=True)
     run([os.path.join(root, 'tools', 'repak', 'repak.exe'), 'unpack', '-q', '-f', '-o',
@@ -122,6 +128,12 @@ def preparer():
     print(f'à traduire dans traductions/{nom}.json (règles : GLOSSARY.md), valider avec valider.py {nom}, puis « construire »')
 
 
+def poser_proxy(v4, proxy):
+    """Le lanceur du build 27260110 (10/12) supprime dwmapi.dll, même en lecture seule : lancer X_Game.exe sans passer par lui."""
+    if os.path.exists(proxy): os.chmod(proxy, stat.S_IWRITE)
+    shutil.copy(os.path.join(v4, 'dwmapi.dll'), proxy)
+
+
 def ue4ss_en_place():
     """UE4SS v4 + notre mod : réinstalle si une mise à jour a remis la v3 des développeurs."""
     v4 = os.path.join(root, 'tools', 'UE4SS_v4.0.0', 'x')
@@ -131,21 +143,32 @@ def ue4ss_en_place():
     # tous deux chargent ue4ss/UE4SS.dll, qui doit être la v4 (testé le 07/12)
     sha = lambda f: hashlib.sha1(open(f, 'rb').read()).hexdigest() if os.path.exists(f) else None
     if not os.path.exists(proxy) or sha(proxy) not in (sha(os.path.join(v4, 'dwmapi.dll')), V3_PROXY_SHA1):
-        shutil.copy(os.path.join(v4, 'dwmapi.dll'), proxy)
+        poser_proxy(v4, proxy)
     if not same(os.path.join(v4, 'ue4ss', 'UE4SS.dll'), dll):
         print('UE4SS v4 absent ou remplacé : réinstallation')
         if os.path.exists(os.path.join(WIN64, 'ue4ss')):
             shutil.copytree(os.path.join(WIN64, 'ue4ss'), os.path.join(root, 'backup', 'ue4ss_' + datetime.datetime.now().strftime('%Y%m%d_%H%M%S')))
             shutil.rmtree(os.path.join(WIN64, 'ue4ss'))
         shutil.copytree(os.path.join(v4, 'ue4ss'), os.path.join(WIN64, 'ue4ss'))
-        shutil.copy(os.path.join(v4, 'dwmapi.dll'), proxy)
+        poser_proxy(v4, proxy)
     mods = os.path.join(WIN64, 'ue4ss', 'Mods')
-    with open(os.path.join(mods, 'mods.txt'), 'w', encoding='utf-8') as f:
-        for m in ('CheatManagerEnablerMod', 'ConsoleCommandsMod', 'ConsoleEnablerMod', 'SplitScreenMod',
-                  'LineTraceMod', 'BPML_GenericFunctions', 'BPModLoaderMod'): f.write(f'{m} : 0\n')
-        f.write('SpiritRealmEN : 1\n\n; Built-in keybinds, do not move up!\nKeybinds : 1\n')
-    dst = os.path.join(mods, 'SpiritRealmEN', 'scripts'); os.makedirs(dst, exist_ok=True)
+    if os.path.isdir(mods):
+        with open(os.path.join(mods, 'mods.txt'), 'w', encoding='utf-8') as f:
+            for m in ('CheatManagerEnablerMod', 'ConsoleCommandsMod', 'ConsoleEnablerMod', 'SplitScreenMod',
+                      'LineTraceMod', 'BPML_GenericFunctions', 'BPModLoaderMod'): f.write(f'{m} : 0\n')
+            f.write('\n; Built-in keybinds, do not move up!\nKeybinds : 1\n')
+        shutil.rmtree(os.path.join(mods, 'SpiritRealmEN'), ignore_errors=True)   # ancien emplacement
+    # notre mod vit hors de ue4ss/Mods : le jeu a supprimé ce dossier au lancement (09/12, build 27238145)
+    lua = os.path.join(WIN64, LUA_DIR)
+    dst = os.path.join(lua, 'SpiritRealmEN', 'scripts'); os.makedirs(dst, exist_ok=True)
+    open(os.path.join(lua, 'mods.txt'), 'w', encoding='utf-8').write('SpiritRealmEN : 1\n')
     for f in glob.glob(os.path.join(root, 'mod', 'SpiritRealmEN', 'scripts', '*.lua')): shutil.copy(f, dst)
+    ini = os.path.join(WIN64, 'ue4ss', 'UE4SS-settings.ini')
+    txt = open(ini, encoding='utf-8').read()
+    ligne = f'+ModsFolderPaths = ../{LUA_DIR}'
+    if ligne not in txt:
+        open(ini, 'w', encoding='utf-8').write(txt.replace('ModsFolderPath =\n', f'ModsFolderPath =\n{ligne}\n', 1))
+    if ligne not in open(ini, encoding='utf-8').read(): sys.exit(f'UE4SS-settings.ini : impossible d\'ajouter « {ligne} »')
 
 
 def construire(installer=True):

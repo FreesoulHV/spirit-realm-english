@@ -1,0 +1,18 @@
+{
+ "04e3fa10c9": "Four Seasons (passive): the Bonebloom Bell has four forms. Spring (default): nearby allies gain 35% Physical and Spell Attack. Summer (owner below 50% HP): nearby allies regenerate HP. Autumn (after dealing heavy damage): golden osmanthus leaves deal continuous Wood Element spell damage around it. Winter (below 50% HP): nearby allies gain lifesteal and double speed.",
+ "2409ca3c00": "Bonebloom Bell",
+ "a3a3dfdcfb": "Otter Amulet: the Brook Otter circles its owner and absorbs 80% of the damage they take, gaining 50% damage reduction meanwhile. (Triggers automatically when the owner falls below 20% HP.)",
+ "cf1e0a8107": "Spring's Gratitude: the Brook Otter spits pure spring water ahead, dealing continuous Water Element spell damage.",
+ "d04799f010": "Stream Slash: the Brook Otter whips its tail at nearby enemies, dealing Water Element physical damage.",
+ "f0dbeb1d18": "Ebb and Flow: summons a spirit spring at its position, pulling enemies inside it to the center.",
+ "d80881f3e1": "Swarm: the Sawbug King calls a swarm forward, dealing Wind Element physical damage along the way.",
+ "f699bf887b": "Swarm Frenzy: the Sawbug leader charges at all costs, dealing Wind Element physical damage that grows with the swarm's size.",
+ "b42e0551bc": "Marching Swarm: each enemy killed by the swarm is devoured, raising the swarm's size by 1. Sawbug damage scales with size.",
+ "b77c48fe8b": "Trample: charges at the target, dealing Wood Element physical damage to enemies along the way.",
+ "7ac8dbcf68": "Migration: the Bug King blinks to a safe spot.",
+ "79fb73e7d8": "Ranged basic attack dealing Water Element spell damage",
+ "67f374a3f3": "Wild Growth: grows deadly vines ahead. Vines that hit an enemy keep spreading to nearby foes, dealing Wood Element spell damage.",
+ "e53b2cacd6": "Green Barbs: fires several grass pellets ahead, dealing Wood Element spell damage.",
+ "17b04ac07a": "Bonebloom Bell",
+ "e5342de466": "Seek the Dragon's Trail"
+}

@@ -34,5 +34,15 @@
  "当前淬炼成功率：": "Success rate: ",
  "淬炼成功将消耗神魂之力：": "Soul Power cost: ",
  "自动：": "Auto: ",
- "自动匹配：": "Auto match:"
+ "自动匹配：": "Auto match:",
+ "时效： ": "Lasts: ",
+ "效果：": "Effect:",
+ "效果： ": "Effect: ",
+ "淬炼法提供": "Base rate: ",
+ "%成功率\r\n超出需求部分的本源灵气每": "%\r\nEach +1% needs spare Origin Qi: ",
+ "点提供1%成功率": " ",
+ "未领悟金丹淬炼法": "No method learned",
+ "未选择淬炼法": "Pick a method",
+ "淬炼所需本源灵气不足": "Not enough Origin Qi",
+ "无法继续提升转数": "Max turns reached"
 }

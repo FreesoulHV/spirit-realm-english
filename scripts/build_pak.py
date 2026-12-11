@@ -32,6 +32,13 @@ def pick(k, t):
     if k in english: stats['jeu'] += 1; return english[k]
     stats['chinois'] += 1; return t
 loc.map_texts(pick)
+# garde-fou : une variable de format ({0}, {Value}…) perdue dans l'anglais affiche « 0 » ou un texte figé
+# (bonus de méridiens à 0, « NO NAME SPACE NO KEY VALUE!! » de l'anglais officiel, 08/12)
+import re
+_args = lambda s: sorted(re.findall(r'\{[^{}]*\}', s))
+native = read_locres(os.path.join(src, 'en', 'Game.locres')).as_dict()
+perdus = [k[1] for k, t in loc.items() if k in native and _args(native[k]) != _args(t)]
+if perdus: print(f'ATTENTION variables de format différentes du chinois : {len(perdus)}', perdus[:10])
 
 # Clés absentes du locres d'origine (dialogues d'histoire : FText à clé jamais exportées par les développeurs).
 # Le jeu cherche le texte par (espace de noms, clé) puis vérifie le hachage du texte source : on les ajoute.

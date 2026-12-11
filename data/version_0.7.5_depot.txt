@@ -1,0 +1,3 @@
+0.7.5 (UE 5.7), Steam build 26595344
+app 2799930, depot 2799931, manifest 1623311721589922658
+rollback: steamcmd +login <compte> +download_depot 2799930 2799931 1623311721589922658

@@ -1,0 +1,29 @@
+{
+ "_doc": "Tailles de police réduites (10/12) : ces médaillons sont dessinés pour deux caractères chinois, « Foundation » débordait sur l'âge et la longévité (fiche du personnage) et sur le nom (plaques des PNJ). Clé : fichier relatif à extract/legacy ; valeur : liste [offset du flottant dans le .uexp, taille attendue, nouvelle taille]. Même taille de fichier. Après une mise à jour du jeu, build_assets.py vérifie la taille attendue et refuse sinon.",
+ "X_Game/Content/Blueprints/UI/Character/WBP_LevelText.uexp": [
+  [
+   5230,
+   30,
+   11
+  ],
+  [
+   5644,
+   50,
+   16
+  ]
+ ],
+ "X_Game/Content/Blueprints/UI/Character/WBP_LevelText_Mini.uexp": [
+  [
+   5268,
+   35,
+   18
+  ]
+ ],
+ "X_Game/Content/Blueprints/UI/Character/WBP_LevelText_Mini_Player.uexp": [
+  [
+   6202,
+   35,
+   18
+  ]
+ ]
+}

@@ -152,3 +152,17 @@ Tone: sober, slightly archaic in dialogue, never casual or modern.
 | 前辈 | Senior | 道友 | Fellow Daoist |
 | 小友 | young friend | 在下 | I (humble) / this one |
 | 晚辈 | this junior | 本座 | this seat (arrogant) |
+
+## Story terms added with game version 0.7.6
+
+| 中文 | English | 中文 | English |
+|---|---|---|---|
+| 天外天 | the Heavens Beyond | 天外有天 (title) | Heavens Beyond Heaven |
+| 祖兽 | Ancestral Beast(s) | 龙祖大战遗址 / 遗迹 | Dragon Ancestor Battlefield |
+| 域外天魔 | Outer Heavenly Demon | 天道同化 | the Heavenly Dao's assimilation |
+| 星天陨铁 | Starfall Meteoric Iron | 定星盘 | Star Compass |
+| 境泽神君 | Divine Lord Jingze | 真君 | True Lord |
+| 珍宝雅宴 | Treasure Banquet | 花楼 | Flower House |
+| 夜渡鬼市 | Night Ferry Ghost Market | 钦天监 | Imperial Observatory |
+| 昭宁 / 昭屹 | Zhaoning / Zhaoyi | 沈若兰 | Shen Ruolan |
+| 合欢宗 | Hehuan Sect | 七情 | Seven Emotions |
