@@ -27,14 +27,13 @@ This repository contains **no game files and no Chinese game text**: only script
 1. Subscribe to the Workshop item, then run the **Mod update** in the game launcher that opens when you start the
    game from Steam (since 0.7.6.1).
 2. Keep the game language on **Simplified Chinese**: that setting now displays English.
-3. Optional, display add-on: download
-   [SpiritRealmEN_NPCNames_addon.zip](https://github.com/FreesoulHV/spirit-realm-english/releases/latest/download/SpiritRealmEN_NPCNames_addon.zip)
-   and follow its `README.txt`:
-   - delete the game's `ue4ss` folder in `Windows\X_Game\Binaries\Win64` (UE4SS v3, which crashes with the add-on);
-   - extract the zip into the `SpiritRealm` folder;
-   - set the Steam launch option `"<your path>\SpiritRealm\SpiritRealmEN\play.cmd" %command%`. The 0.7.6.1 launcher
-     deletes `dwmapi.dll`, the file that loads UE4SS: `play.cmd` puts it back and starts the game without the launcher.
-     To update mods, clear the launch option, run the launcher once, then set it back.
+3. Optional, display add-on (game and launcher closed): download
+   [SpiritRealmEN_NPCNames_addon.zip](https://github.com/FreesoulHV/spirit-realm-english/releases/latest/download/SpiritRealmEN_NPCNames_addon.zip),
+   extract it anywhere and double-click `install.cmd`. It finds the game through Steam, moves the game's UE4SS v3
+   aside, copies the add-on and puts the launch option in the clipboard: paste it in Steam > Spirit Realm >
+   Properties > Launch options. It reads `"<game folder>\SpiritRealmEN\play.cmd" %command%`: since 0.7.6.1 the
+   game launcher deletes `dwmapi.dll`, the file that loads UE4SS, and `play.cmd` puts it back before starting the
+   game. To update mods, clear the launch option, run the launcher once, then set it back.
 
 After a game update the mod may be out of date: unsubscribe and run the Mod update again until a new version is posted.
 
@@ -78,6 +77,7 @@ python -X utf8 scripts/paquet.py               # display add-on zip -> build/rel
 | `traductions/` | English translations, `{sha1(chinese)[:10]: english}`; `zz_corrections.json` wins over the rest |
 | `data/traductions_bytecode.json` | the in-code messages (81 in 28 files), replaced at equal byte size |
 | `mod/SpiritRealmEN/scripts/main.lua` | the display add-on (its `dict.lua` is generated, keyed by FNV-1a hashes) |
+| `mod/installer/` | `install.cmd` / `install.ps1`, shipped in the add-on zip |
 | `GLOSSARY.md` | terminology and style rules (golden rule: the shortest clear wording) |
 | `workshop/` | Workshop preview and screenshots |
 

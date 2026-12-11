@@ -1,4 +1,4 @@
-"""Zip of the display add-on (no game files): UE4SS v4 + the SpiritRealmEN Lua mod + a launch script.
+"""Zip of the display add-on (no game files): UE4SS v4 + the SpiritRealmEN Lua mod + install and launch scripts.
 
 python -X utf8 scripts/paquet.py [version]  ->  build/release/SpiritRealmEN_NPCNames_addon.zip
 The text translation itself is distributed through the Steam Workshop (pak mod), not here.
@@ -32,21 +32,21 @@ only: the game's logic still sees the original Chinese names, so quests keep wor
 Requires the text translation from the Steam Workshop: "English Translation (Full Retranslation)"
 https://steamcommunity.com/sharedfiles/filedetails/?id=3852359049
 
-Install
-1. Open the game folder: Steam > Spirit Realm > Manage > Browse local files (folder "SpiritRealm").
-2. In SpiritRealm\\Windows\\X_Game\\Binaries\\Win64, DELETE the existing "ue4ss" folder if there is one.
-   The game ships UE4SS v3, which does not support this engine version and crashes with this add-on.
-3. Extract this zip into the SpiritRealm folder, so that its "Windows" and "SpiritRealmEN" folders merge with it.
-4. Steam > Spirit Realm > Properties > Launch options, enter (with your own path to the game folder):
+Install (game and launcher closed)
+1. Install the Workshop mod first, and run the Mod update in the game launcher.
+2. Extract this zip anywhere, then double-click install.cmd. It finds the game through Steam, moves the game's
+   UE4SS v3 aside (it crashes on this engine), copies the add-on, and puts the launch option in the clipboard.
+   If the game is not found: install.cmd "D:\\SteamLibrary\\steamapps\\common\\SpiritRealm"
+3. Steam > Spirit Realm > Properties > Launch options: paste. It looks like this:
      "C:\\...\\SpiritRealm\\SpiritRealmEN\\play.cmd" %command%
    Since 0.7.6.1 the game launcher deletes dwmapi.dll, the file that loads UE4SS. play.cmd puts it back and
    starts the game directly, without the launcher.
-5. Launch the game from Steam. Keep the language on Simplified Chinese.
+4. Launch the game from Steam. Keep the language on Simplified Chinese.
 
 Mod updates and the crash fix are in the game launcher: to use it, clear the launch option, run it once,
 then set the launch option again.
 
-After a game update, or "Verify integrity of game files", the old "ue4ss" folder may come back: redo steps 2 and 3.
+After a game update, or "Verify integrity of game files", the old "ue4ss" folder may come back: run install.cmd again.
 
 Uninstall
 - Clear the launch option, delete the "SpiritRealmEN" folder, Windows\\X_Game\\Binaries\\Win64\\dwmapi.dll,
@@ -93,5 +93,8 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     z.writestr(f'{X}/{LUA_DIR}/mods.txt', 'SpiritRealmEN : 1\n')
     for f in ('main.lua', 'dict.lua', 'pinyin.lua'):
         z.write(os.path.join(root, 'mod', 'SpiritRealmEN', 'scripts', f), f'{X}/{LUA_DIR}/SpiritRealmEN/scripts/{f}')
+    inst = os.path.join(root, 'mod', 'installer')
+    z.writestr('install.cmd', open(os.path.join(inst, 'install.cmd'), encoding='utf-8').read().replace('\r\n', '\n').replace('\n', '\r\n'))
+    z.writestr('SpiritRealmEN/install.ps1', open(os.path.join(inst, 'install.ps1'), encoding='utf-8').read().replace('\r\n', '\n').replace('\n', '\r\n'))
     z.writestr('README.txt', README.replace('\n', '\r\n'))
 print(out, f'{os.path.getsize(out) / 1e6:.1f} MB (game {version}, build {build})')
