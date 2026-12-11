@@ -99,6 +99,16 @@ out.update({
     '显示/隐藏性能数据': 'Show/Hide Performance Stats', '超采样跟帧生成设置': 'Upscaling & Frame Gen',
     '超采样基础分辨率·较高的值会大幅增加性能开销': 'Upscaling base resolution: higher is much heavier',
 })
+# « secret art » des Dao Seeds du Gilded Valley (Venerable Chongyue), hors locres, relevé en jeu le 11/12
+out['地煞八玄录道种之一，使用后解锁该道种的凝练方法'] = 'A Dao Seed of the Eight Mysteries. Use it to learn how to refine it.'
+for zh, en in ELEMENTS:
+    out[f'地煞八玄录·{zh}煞道种秘录'] = f'Eight Mysteries: {en} Fiend Seed'
+    out[f'地煞八玄录·{zh}煞道种秘录 #'] = f'Eight Mysteries: {en} Fiend Seed #'   # avec quantité (« x1 »)
+# trempe Nascent Soul, ligne d'état sous « Pick a method » (11/12)
+out['淬炼所需神魂之力不足'] = 'Not enough Soul Power'
+out['未选择淬炼法'] = 'No method selected'
+# HUD de lieu, entrée du royaume des ruines (12/12), même nom que « Secret Realm: Ancient Cultivator Ruins »
+out['古修遗迹入口'] = 'Ancient Cultivator Ruins Entrance'
 for k in [k for k in out if '‌' not in k and k in ('青帝谷', '天雷狱', '风鸣岭')]:   # variantes à espace de largeur nulle (données du jeu)
     out[k + '‌'] = out['‌' + k] = out[k]
 json.dump(out, open(os.path.join(root, 'data', 'affichage_complements.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)

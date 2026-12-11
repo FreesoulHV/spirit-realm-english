@@ -63,6 +63,9 @@ end
 -- l'adhésion (« Worldly Wanderer » relu dans Freesoul.sav, 08/12). Ils ne repassent plus par le
 -- dictionnaire chinois : on les raccourcit ici, sur du texte sans idéogramme.
 local EN_FIX = { ["Worldly Wanderer"] = "Wanderer" }
+-- Ligne anglaise d'une infobulle, remplacée seulement si elle vaut exactement la clé : l'infobulle d'essence
+-- (raffinage d'Origin Qi) écrit l'élément en anglais d'origine, « Gold » pour le Métal (11/12).
+local EN_LINE = { ["Gold"] = "Metal" }
 local DOTS = { "·", "•" }   -- point médian et puce
 
 -- « Yiqi Sect · Core Disciple » : la colonne Identité tient environ 19 caractères.
@@ -137,7 +140,7 @@ translate = function(s)
     if s:find("\n") and not D[s] then   -- infobulle sur plusieurs lignes : ligne par ligne
         local out = {}
         for line in (s .. "\n"):gmatch("(.-)\r?\n") do
-            out[#out + 1] = has_cjk(line) and translate_one(line) or line
+            out[#out + 1] = has_cjk(line) and translate_one(line) or EN_LINE[line] or line
         end
         r = table.concat(out, "\n")
     else
